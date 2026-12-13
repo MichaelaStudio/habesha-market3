@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    scroll-behavior: smooth;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    @apply font-sans antialiased;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #1A0F0A;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #E0B44C;
+    border-radius: 3px;
+  }
+  .light ::-webkit-scrollbar-track {
+    background: #F7F1E8;
+  }
+  .light ::-webkit-scrollbar-thumb {
+    background: #C99A30;
+  }
+}
+
+@layer components {
+  /* Simple section divider */
+  .tibeb-border {
+    height: 1px;
+    background: #E0B44C35;
+  }
+
+  .tibeb-border-light {
+    height: 1px;
+    background: #D4B89680;
+  }
+
+  /* Gold gradient text */
+  .gold-text {
+    background: linear-gradient(135deg, #F3D179 0%, #E0B44C 50%, #C99A30 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Coffee bean card */
+  .product-card {
+    @apply relative overflow-hidden rounded-2xl transition-all duration-300;
+    @apply hover:-translate-y-1 hover:shadow-2xl;
+  }
+
+  /* Star rating */
+  .star-filled {
+    color: #E0B44C;
+  }
+  .star-empty {
+    color: #4D2C1B;
+  }
+
+  /* Overlay utility */
+  .overlay-coffee {
+    background: linear-gradient(to bottom, rgba(20,11,7,0.4), rgba(20,11,7,0.85));
+  }
+
+  /* Hero gradient */
+  .hero-gradient {
+    background: linear-gradient(
+      135deg,
+      rgba(20,11,7,0.92) 0%,
+      rgba(26,15,10,0.80) 50%,
+      rgba(38,22,14,0.88) 100%
+    );
+  }
+
+  /* Button base */
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm transition-all duration-200;
+    background: linear-gradient(135deg, #E0B44C, #F3D179, #C99A30);
+    color: #1A0F0A;
+    @apply hover:shadow-lg hover:shadow-gold-500/30 hover:scale-105 active:scale-95;
+  }
+
+  .btn-outline-gold {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm transition-all duration-200 border-2;
+    border-color: #E0B44C;
+    color: #E0B44C;
+    @apply hover:bg-gold-500/10 hover:scale-105 active:scale-95;
+  }
+
+  /* Drawer overlay */
+  .drawer-overlay {
+    @apply fixed inset-0 z-50 bg-black/70 backdrop-blur-sm;
+  }
+}
+
+@layer utilities {
+  .text-shadow {
+    text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+  }
+  .text-shadow-lg {
+    text-shadow: 0 4px 8px rgba(0,0,0,0.8);
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
