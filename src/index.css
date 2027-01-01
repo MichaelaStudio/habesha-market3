@@ -17,6 +17,14 @@
     padding: 0;
   }
 
+  /* Keep browser autofill from overriding input background/text colors */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: inherit;
+    transition: background-color 9999s ease-in-out 0s;
+  }
+
   /* Scrollbar styling */
   ::-webkit-scrollbar {
     width: 6px;

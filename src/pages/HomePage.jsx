@@ -1,4 +1,5 @@
-import { ArrowRight, Coffee, Shirt, UtensilsCrossed, Quote, Wine } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, Coffee, Shirt, UtensilsCrossed, Quote, Wine, Mail, Check } from 'lucide-react';
 import TibebDivider from '../components/TibebDivider.jsx';
 import ProductCard  from '../components/ProductCard.jsx';
 import StarRating   from '../components/StarRating.jsx';
@@ -50,6 +51,58 @@ const TESTIMONIALS = [
 
 export default function HomePage({ darkMode, currency, onProductCategory, onQuickView, onAddToCart, onToggleWish, wishlist }) {
   const dark = darkMode;
+  const [subEmail, setSubEmail] = useState('');
+  const [subError, setSubError] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+  const [subTopics, setSubTopics] = useState(['Coffee Harvests', 'Kemis Drops']);
+
+  function toggleSubTopic(topic) {
+    setSubTopics(prev =>
+      prev.includes(topic)
+        ? (prev.length > 1 ? prev.filter(t => t !== topic) : prev)
+        : [...prev, topic]
+    );
+  }
+
+  function handleSubscribe(e) {
+    e.preventDefault();
+    const clean = subEmail.trim().toLowerCase();
+    if (!clean) {
+      setSubError('Email address is required');
+      return;
+    }
+    if (/\s/.test(subEmail)) {
+      setSubError('Email address cannot contain spaces');
+      return;
+    }
+    const beforeAt = clean.split('@')[0];
+    if (beforeAt && !/^[A-Za-z]/.test(beforeAt)) {
+      setSubError('Email address must start with a letter');
+      return;
+    }
+    if (!clean.includes('@')) {
+      setSubError('Email address must include @');
+      return;
+    }
+    const parts = clean.split('@');
+    if (parts.length !== 2 || !parts[0] || !parts[1]) {
+      setSubError('Enter a valid email address');
+      return;
+    }
+    const [local, domain] = parts;
+    if (!/^[A-Za-z0-9._%+-]+$/.test(local) || !/^[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(domain)) {
+      setSubError('Enter a valid email address');
+      return;
+    }
+    const list = JSON.parse(localStorage.getItem('hm_newsletter') || '[]');
+    if (!list.some(item => (typeof item === 'string' ? item === clean : item.email === clean))) {
+      list.push({ email: clean, topics: subTopics });
+      localStorage.setItem('hm_newsletter', JSON.stringify(list));
+    }
+    setSubError('');
+    setSubscribed(true);
+    setSubEmail('');
+  }
 
   return (
     <div>
@@ -92,13 +145,13 @@ export default function HomePage({ darkMode, currency, onProductCategory, onQuic
       <TibebDivider />
 
       {/* ══════════════ CATEGORY CARDS ══════════════ */}
-      <section className={`py-16 px-6 ${dark ? 'bg-coffee-800' : 'bg-coffee-100'}`}>
+      <section className={`py-20 px-6 ${dark ? 'bg-coffee-800' : 'bg-coffee-100'}`}>
         <div className="max-w-[1400px] mx-auto">
           <div className="text-center mb-12">
             <h2 className={`font-black mb-3 ${dark ? 'text-coffee-50' : 'text-coffee-900'}`} style={{ fontSize: 'clamp(2rem,4vw,2.5rem)' }}>
-              Shop by <span style={{ color: '#C9A84C' }}>Category</span>
+              Shop by <span style={{ color: '#E0B44C' }}>Category</span>
             </h2>
-            <p style={{ color: dark ? '#D4B896' : '#8B5E3C' }}>Three pillars of Ethiopian heritage</p>
+            <p style={{ color: dark ? '#D4B896' : '#8B5E3C' }}>Four pillars of Ethiopian heritage</p>
           </div>
           <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
             {CAT_CARDS.map(cat => {
@@ -138,18 +191,18 @@ export default function HomePage({ darkMode, currency, onProductCategory, onQuic
       <TibebDivider />
 
       {/* ══════════════ FEATURED PRODUCTS ══════════════ */}
-      <section className={`py-16 px-6 ${dark ? 'bg-coffee-900' : 'bg-white'}`}>
+      <section className={`py-20 px-6 ${dark ? 'bg-coffee-900' : 'bg-white'}`}>
         <div className="max-w-[1400px] mx-auto">
           <div className="flex items-end justify-between mb-10 flex-wrap gap-4">
             <div>
               <h2 className={`font-black mb-2 ${dark ? 'text-coffee-50' : 'text-coffee-900'}`} style={{ fontSize: 'clamp(1.8rem,3.5vw,2.3rem)' }}>
-                Featured <span style={{ color: '#C9A84C' }}>Picks</span>
+                Featured <span style={{ color: '#E0B44C' }}>Picks</span>
               </h2>
               <p style={{ color: dark ? '#D4B896' : '#8B5E3C' }}>Bestsellers and new arrivals from our artisans</p>
             </div>
             <button onClick={() => onProductCategory('All')}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold border-2 transition-all hover:scale-105"
-              style={{ borderColor: '#C9A84C', color: '#C9A84C' }}>
+              style={{ borderColor: '#E0B44C', color: '#E0B44C' }}>
               View All <ArrowRight size={15} />
             </button>
           </div>
@@ -223,46 +276,23 @@ export default function HomePage({ darkMode, currency, onProductCategory, onQuic
       <TibebDivider />
 
       {/* ══════════════ TOP RATED ══════════════ */}
-      <section className={`py-16 px-6 ${dark ? 'bg-coffee-900' : 'bg-white'}`}>
+      <section className={`py-20 px-6 ${dark ? 'bg-coffee-900' : 'bg-white'}`}>
         <div className="max-w-[1400px] mx-auto">
           <div className="flex items-end justify-between mb-10 flex-wrap gap-4">
             <div>
               <h2 className={`font-black mb-2 ${dark ? 'text-coffee-50' : 'text-coffee-900'}`} style={{ fontSize: 'clamp(1.8rem,3.5vw,2.3rem)' }}>
-                Top <span style={{ color: '#C9A84C' }}>Rated</span>
+                Top <span style={{ color: '#E0B44C' }}>Rated</span>
               </h2>
               <p style={{ color: dark ? '#D4B896' : '#8B5E3C' }}>Highest-rated products by our customers</p>
             </div>
             <button onClick={() => onProductCategory('All')}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold border-2 transition-all hover:scale-105"
-              style={{ borderColor: '#C9A84C', color: '#C9A84C' }}>
+              style={{ borderColor: '#E0B44C', color: '#E0B44C' }}>
               All Products <ArrowRight size={15} />
             </button>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {TOP_RATED.map(p => (
-              <ProductCard key={p.id} product={p} darkMode={dark} currency={currency}
-                onQuickView={onQuickView}
-                onAddToCart={prod => onAddToCart(prod, 1, prod.sizes?.[0])}
-                onToggleWish={onToggleWish}
-                isWished={wishlist.some(w => w.id === p.id)} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <TibebDivider />
-
-      {/* ══════════════ FULL COLLECTION ══════════════ */}
-      <section className={`py-16 px-6 ${dark ? 'bg-coffee-900' : 'bg-white'}`}>
-        <div className="max-w-[1400px] mx-auto">
-          <div className="text-center mb-10">
-            <h2 className={`font-black mb-2 ${dark ? 'text-coffee-50' : 'text-coffee-900'}`} style={{ fontSize: 'clamp(1.8rem,3.5vw,2.3rem)' }}>
-              Explore <span style={{ color: '#C9A84C' }}>Our Collection</span>
-            </h2>
-            <p style={{ color: dark ? '#D4B896' : '#8B5E3C' }}>Handcrafted garments, regional cuisine, and highland coffee</p>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {PRODUCTS.map(p => (
               <ProductCard key={p.id} product={p} darkMode={dark} currency={currency}
                 onQuickView={onQuickView}
                 onAddToCart={prod => onAddToCart(prod, 1, prod.sizes?.[0])}
@@ -309,27 +339,192 @@ export default function HomePage({ darkMode, currency, onProductCategory, onQuic
         </div>
       </section>
 
+      <TibebDivider />
+
       {/* ══════════════ NEWSLETTER CTA ══════════════ */}
-      <section className="relative py-16 px-6 overflow-hidden" style={{ background: 'linear-gradient(135deg,#111E52,#0D1740)' }}>
-        <div className="absolute inset-0 opacity-10"
-          style={{ backgroundImage: 'url(/product-photo/photo_2026-12-09_22-54-32.jpg)', backgroundSize: 'cover' }} />
-        <div className="relative z-10 max-w-2xl mx-auto text-center">
-          <p className="text-sm font-bold tracking-widest uppercase mb-3" style={{ color: '#C9A84C' }}>Stay Connected</p>
-          <h2 className="font-black text-3xl sm:text-4xl text-white mb-4">
-            Get harvest & restock<br /><span style={{ color: '#C9A84C' }}>updates first</span>
-          </h2>
-          <p className="mb-8 text-sm" style={{ color: '#8FA0D0' }}>
-            Be the first to know when new Yirgacheffe batches arrive and when limited Kemis collections drop.
-          </p>
-          <div className="flex gap-3 max-w-md mx-auto">
-            <input type="email" placeholder="your@email.com"
-              className="flex-1 px-4 py-3 rounded-xl text-sm bg-white/10 border border-white/20 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-gold-500/40" />
-            <button className="px-6 py-3 rounded-xl text-sm font-black transition-all hover:scale-105 shrink-0"
-              style={{ background: 'linear-gradient(135deg,#C9A84C,#E8D080)', color: '#0D1740' }}>
-              Subscribe
-            </button>
+      <section className={`relative py-16 px-6 overflow-hidden ${dark ? 'bg-coffee-900' : 'bg-coffee-100'}`}>
+        <div className="max-w-[1400px] mx-auto">
+          <div className={`relative overflow-hidden rounded-3xl border shadow-2xl ${
+            dark ? 'bg-coffee-800 border-gold-500/30' : 'bg-white border-coffee-200'
+          }`}>
+            {/* Ethiopian roasted coffee & craft background image */}
+            <div
+              className="absolute inset-0 bg-cover bg-center scale-105"
+              style={{
+                backgroundImage: 'url(/product-photo/ethiopian-roasted-coffee-hero.jpg)',
+                opacity: dark ? 0.38 : 0.18,
+              }}
+            />
+            {/* Atmospheric gradient scrim for readability */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background: dark
+                  ? 'linear-gradient(115deg, rgba(20,11,7,0.93) 0%, rgba(26,15,10,0.78) 52%, rgba(17,30,82,0.72) 100%)'
+                  : 'linear-gradient(115deg, rgba(251,246,238,0.94) 0%, rgba(247,241,232,0.84) 55%, rgba(237,224,204,0.82) 100%)',
+              }}
+            />
+            {/* Warm ambient gold glow */}
+            <div className="pointer-events-none absolute -right-24 -top-24 w-96 h-96 rounded-full"
+              style={{ background: 'radial-gradient(circle, rgba(224,180,76,0.20) 0%, transparent 70%)' }} />
+
+            {/* Top Gold & Navy Tibeb accent stripe */}
+            <div className="relative z-10 h-1.5 w-full"
+              style={{ background: 'repeating-linear-gradient(90deg,#E0B44C 0,#E0B44C 14px,#1B2A6B 14px,#1B2A6B 28px,#F3D179 28px,#F3D179 42px,#0D1740 42px,#0D1740 56px)' }} />
+
+            <div className="relative z-10 grid lg:grid-cols-12 gap-8 lg:gap-10 items-center p-7 sm:p-10 lg:p-12">
+              {/* Left editorial & interactive form column */}
+              <div className="lg:col-span-7 text-left">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold tracking-[0.2em] uppercase mb-4 border"
+                  style={{ background: '#E0B44C18', borderColor: '#E0B44C45', color: dark ? '#F3D179' : '#A67B20' }}>
+                  <Coffee size={13} /> Stay Connected
+                </span>
+
+                <h2 className={`font-black text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.08] mb-3 ${dark ? 'text-coffee-50' : 'text-coffee-900'}`}>
+                  Get harvest & restock{' '}
+                  <span style={{ background: 'linear-gradient(135deg,#F3D179,#E0B44C,#C99A30)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
+                    updates first
+                  </span>
+                </h2>
+
+                <p className="text-sm sm:text-base leading-relaxed mb-5 max-w-xl"
+                  style={{ color: dark ? '#D4B896' : '#8B5E3C' }}>
+                  Pick what you love and be first in line when fresh Yirgacheffe lots, handwoven Kemis, and seasonal Tej arrive.
+                </p>
+
+                {/* Interactive topic selector pills */}
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {['Coffee Harvests', 'Kemis Drops', 'Food & Tej'].map(topic => {
+                    const active = subTopics.includes(topic);
+                    return (
+                      <button
+                        key={topic}
+                        type="button"
+                        onClick={() => toggleSubTopic(topic)}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all hover:scale-105 ${
+                          active
+                            ? 'border-gold-500 bg-gold-500/20 text-gold-300 shadow-sm'
+                            : (dark ? 'bg-coffee-700/60 border-coffee-600 text-coffee-300 hover:border-gold-500/40' : 'bg-coffee-50 border-coffee-200 text-coffee-600 hover:border-gold-500')
+                        }`}
+                        style={active && !dark ? { color: '#A67B20' } : {}}
+                      >
+                        <span className={`w-3.5 h-3.5 rounded-full flex items-center justify-center ${
+                          active ? 'bg-gold-500 text-navy-800' : (dark ? 'bg-coffee-600' : 'bg-coffee-200')
+                        }`}>
+                          {active && <Check size={9} strokeWidth={3.5} />}
+                        </span>
+                        {topic}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Inline floating-label form */}
+                {subscribed ? (
+                  <div className="flex items-center gap-3 p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-sm font-semibold max-w-lg">
+                    <Check size={18} strokeWidth={3} className="shrink-0" />
+                    <span>Subscribed to {subTopics.join(', ')}! Watch your inbox for upcoming drops.</span>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubscribe} className="max-w-lg" noValidate>
+                    <div className="flex flex-col sm:flex-row gap-3">
+                      <div className="relative flex-1">
+                        <Mail size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-coffee-400" />
+                        <input
+                          id="newsletter-email"
+                          type="email"
+                          placeholder=" "
+                          value={subEmail}
+                          onChange={e => { setSubEmail(e.target.value); if (subError) setSubError(''); }}
+                          aria-invalid={Boolean(subError)}
+                          className={`peer w-full h-14 pt-5 pb-1.5 pl-11 pr-4 rounded-xl border text-sm transition-all focus:outline-none focus:ring-2 ${
+                            subError
+                              ? 'border-red-400/80 focus:border-red-400 focus:ring-red-400/20'
+                              : (dark
+                                  ? 'border-coffee-600 focus:border-gold-500 focus:ring-gold-500/25'
+                                  : 'border-coffee-300 focus:border-gold-500 focus:ring-gold-500/25')
+                          } ${dark ? 'bg-coffee-900/85 text-coffee-50' : 'bg-coffee-50 text-coffee-900'}`}
+                        />
+                        <label
+                          htmlFor="newsletter-email"
+                          className={`pointer-events-none absolute left-11 top-2 text-[11px] font-semibold tracking-wide transition-all duration-200
+                            peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:text-sm peer-placeholder-shown:font-normal peer-placeholder-shown:tracking-normal
+                            peer-focus:top-2 peer-focus:translate-y-0 peer-focus:text-[11px] peer-focus:font-semibold peer-focus:tracking-wide ${
+                              subError
+                                ? 'text-red-400 peer-focus:text-red-400'
+                                : (dark
+                                    ? 'text-gold-500 peer-placeholder-shown:text-coffee-400 peer-focus:text-gold-500'
+                                    : 'text-gold-700 peer-placeholder-shown:text-coffee-400 peer-focus:text-gold-700')
+                            }`}
+                        >
+                          Email Address
+                        </label>
+                      </div>
+                      <button
+                        type="submit"
+                        className="h-14 px-7 rounded-xl text-sm font-black inline-flex items-center justify-center gap-2 transition-all hover:scale-[1.03] active:scale-95 shrink-0 shadow-lg"
+                        style={{ background: 'linear-gradient(135deg,#E0B44C,#F3D179)', color: '#0D1740' }}
+                      >
+                        Subscribe <ArrowRight size={16} />
+                      </button>
+                    </div>
+                    {subError && <p className="text-xs text-red-400 mt-1.5 pl-1">{subError}</p>}
+                  </form>
+                )}
+
+                <p className="text-xs mt-3" style={{ color: dark ? '#C49A6C' : '#8B5E3C', opacity: 0.75 }}>
+                  No spam. Unsubscribe anytime.
+                </p>
+              </div>
+
+              {/* Right curated Ethiopian craft photo collage */}
+              <div className="lg:col-span-5 grid grid-cols-2 gap-3 h-[280px] sm:h-[310px]">
+                <div className="relative rounded-2xl overflow-hidden border border-gold-500/30 group shadow-xl">
+                  <img
+                    src="/product-photo/photo_2026-12-04_21-24-49.jpg"
+                    alt="Handwoven Habesha Kemis"
+                    className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-coffee-900/90 via-transparent to-transparent" />
+                  <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-bold backdrop-blur-md"
+                    style={{ background: '#140B07CC', color: '#F3D179', border: '1px solid #E0B44C40' }}>
+                    Handwoven Kemis
+                  </span>
+                </div>
+
+                <div className="grid grid-rows-2 gap-3">
+                  <div className="relative rounded-2xl overflow-hidden border border-gold-500/30 group shadow-xl">
+                    <img
+                      src="/product-photo/photo_2026-12-09_22-54-23.jpg"
+                      alt="Yirgacheffe Coffee"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-coffee-900/90 via-transparent to-transparent" />
+                    <span className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold backdrop-blur-md"
+                      style={{ background: '#140B07CC', color: '#F3D179', border: '1px solid #E0B44C40' }}>
+                      Yirgacheffe Harvest
+                    </span>
+                  </div>
+
+                  <div className="relative rounded-2xl overflow-hidden border border-gold-500/30 group shadow-xl">
+                    <img
+                      src="/product-photo/tej-addis-abeba.jpg"
+                      alt="Ethiopian Tej"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-coffee-900/90 via-transparent to-transparent" />
+                    <span className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold backdrop-blur-md"
+                      style={{ background: '#140B07CC', color: '#F3D179', border: '1px solid #E0B44C40' }}>
+                      Traditional Tej
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <p className="text-xs mt-3 opacity-40 text-white">No spam. Unsubscribe anytime.</p>
         </div>
       </section>
     </div>

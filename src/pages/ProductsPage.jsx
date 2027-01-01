@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Filter, SlidersHorizontal } from 'lucide-react';
+import CategoryIcon from '../components/CategoryIcon.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import TibebDivider from '../components/TibebDivider.jsx';
 import { PRODUCTS, CATEGORIES } from '../data/products.js';
@@ -77,14 +78,15 @@ export default function ProductsPage({
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:scale-105 ${
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:scale-105 ${
                   activeCategory === cat
                     ? 'text-coffee-900 shadow-md'
                     : (dark ? 'bg-coffee-700 text-coffee-300 hover:text-coffee-100' : 'bg-white text-coffee-600 hover:text-coffee-800')
                 }`}
                 style={activeCategory === cat ? { background: 'linear-gradient(135deg,#E0B44C,#F3D179)' } : {}}
               >
-                {cat === 'All' ? '🛍 All' : cat === 'Cloth' ? '👗 Cloth' : cat === 'Food' ? '🍲 Food' : cat === 'Coffee' ? '☕ Coffee' : '🍯 Tej'}
+                <CategoryIcon category={cat} size={18} />
+                <span>{cat}</span>
               </button>
             ))}
           </div>
